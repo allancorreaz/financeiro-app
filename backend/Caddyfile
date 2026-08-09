@@ -1,0 +1,5 @@
+# Troque "seudominio.duckdns.org" pelo domínio que você configurar (ex: DuckDNS gratuito)
+# apontando pro IP público da VM Oracle.
+seudominio.duckdns.org {
+    reverse_proxy backend:8000
+}

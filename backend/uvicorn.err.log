@@ -1,0 +1,6 @@
+INFO:     Started server process [17696]
+INFO:     Waiting for application startup.
+C:\Projetos\financeiro-app\backend\app\main.py:11: UserWarning: Modo desenvolvimento sem configura??o completa. Recursos que dependem da Pluggy/token ficar?o indispon?veis at? preencher: PLUGGY_CLIENT_ID, PLUGGY_CLIENT_SECRET, API_ACCESS_TOKEN
+  settings.validate_startup()
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
