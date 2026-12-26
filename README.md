@@ -9,6 +9,8 @@ Controle financeiro pessoal em PWA: contas, cartão, orçamentos, objetivos, rel
 - No iPhone: abrir no Safari → Compartilhar → Adicionar à Tela de Início
 - A pasta `backend/` (FastAPI + Pluggy) continua para a leitura automática do banco, ainda não ligada ao app
 
+O que falta para finalizar: [PENDENCIAS.md](PENDENCIAS.md).
+
 Desenvolvido por [Allan Correa](https://www.contatoallancorrea.com.br/).
 
 ---
