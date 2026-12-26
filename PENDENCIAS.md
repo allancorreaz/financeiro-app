@@ -36,3 +36,6 @@
 
 ## Atenção
 Os dados ficam só no aparelho. Faça backup em **Dados** com frequência: apagar o app ou os dados do Safari pode apagar os lançamentos.
+
+- Testar a importação com um arquivo exportado do Minhas Finanças (Excel, CSV, TXT, OFX, JSON e tabela HTML testados só com dados fictícios; PDF e print não são lidos)
+- Testar o reajuste de saldo no iPhone
