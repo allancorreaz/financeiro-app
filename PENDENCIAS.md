@@ -23,6 +23,8 @@
 - [ ] Ler print ou foto de movimentações
 - [ ] Integração direta com IA (hoje só copia um resumo para colar)
 - [ ] Voz própria (hoje só o microfone do teclado)
+- [ ] Login com Google e dados na nuvem (Supabase)
+- [ ] Testar no iPhone as frases do agente e o cadastro de cartão
 - [ ] Sincronizar entre aparelhos
 
 ## 3. Antes de vender
