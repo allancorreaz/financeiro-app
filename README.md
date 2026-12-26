@@ -1,3 +1,18 @@
+# Meu Caixa
+
+Controle financeiro pessoal em PWA: contas, cartão, orçamentos, objetivos, relatórios, gráficos, importação OFX/CSV e um agente por mensagem que funciona com regras no próprio aparelho, sem IA paga.
+
+![Prévia do Meu Caixa (dados fictícios)](docs/previa.png)
+
+- App: pasta `web/` (HTML e JavaScript puro, sem build)
+- Os dados ficam somente no aparelho; faça backup em **Dados**
+- No iPhone: abrir no Safari → Compartilhar → Adicionar à Tela de Início
+- A pasta `backend/` (FastAPI + Pluggy) continua para a leitura automática do banco, ainda não ligada ao app
+
+Desenvolvido por [Allan Correa](https://www.contatoallancorrea.com.br/).
+
+---
+
 # Financeiro App
 
 App pessoal de gestão financeira que puxa automaticamente extrato do Inter e fatura do Nubank (incluindo cartão adicional) via Open Finance (Pluggy), hospedado gratuitamente numa VM Oracle Cloud.
