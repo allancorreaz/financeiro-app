@@ -40,7 +40,7 @@ Taxas vistas em 28/12: Asaas sem mensalidade, Pix recebido R$ 1,99, cartão à v
 - ✅ sitemap · 👤 enviar no Search Console e Bing · ✅ robôs liberados · 🟡 dados estruturados do app (empresa depende do CNPJ) · 👤 Google Meu Negócio
 ### Segurança
 - ✅ HTTPS e cabeçalhos (CSP ainda permite script inline) · ✅ sem senha/chave no repositório e histórico · 🟡 validação e limite no servidor (SQL testado, não publicado; sem captcha)
-- ✅ site sem bibliotecas externas · 🟡 backend/ (não publicado) conferir com pip-audit · ✅ arquivos internos inacessíveis · 👤 2FA · ⬜👤 backup do banco (grátis não tem automático) · 👤 alerta de queda
+- ✅ site sem bibliotecas externas · ⬜ backend/ (não publicado) tem falhas conhecidas no starlette 0.38.6: atualizar antes de usar · ✅ arquivos internos inacessíveis · 👤 2FA · ⬜👤 backup do banco (grátis não tem automático) · 👤 alerta de queda
 ### Privacidade e lei
 - 🟡 política/termos (rascunho) · ✅ Aceitar/Rejeitar iguais · ✅ medição só após aceite · ✅ só dados necessários
 - 🟡 aceite com data/hora e logs de 6 meses (testados no banco local) · ✅ fontes próprias com licença · 👤 CNPJ · 🟡 preço total e 7 dias (textos)
