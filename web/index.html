@@ -8,7 +8,13 @@
 <meta name="theme-color" content="#171717">
 <title>Meu Caixa</title>
 <meta name="claude:search" content="App de finanças pessoais para celular, em português: lançamentos, cartões e faturas, orçamentos, objetivos, gráficos e um assistente por texto baseado em regras. Os dados ficam no navegador de quem usa.">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
+<link rel="icon" href="icon.png">
+<meta name="description" content="Meu Caixa: controle de contas, cartões, orçamentos e objetivos no celular, em português.">
+<meta property="og:title" content="Meu Caixa: suas finanças no celular">
+<meta property="og:description" content="Contas, cartões, orçamentos e objetivos num app em português.">
+<meta property="og:image" content="https://meu-caixa-sand.vercel.app/og.png">
+<meta property="og:url" content="https://meu-caixa-sand.vercel.app/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon.png">
 <style>
@@ -448,5 +454,9 @@ document.addEventListener('change',e=>{const f=e.target.files?.[0];if(!f)return;
 render();
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
+<script src="config.js"></script>
+<script src="io.js"></script>
+<script src="nuvem.js"></script>
+<script src="consent.js"></script>
 </body>
 </html>
