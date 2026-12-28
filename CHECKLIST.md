@@ -7,7 +7,7 @@ Para continuar depois: retome na primeira etapa sem ✅. Atualize este arquivo a
 **Resultado em 28/12/2026: PENDÊNCIAS.** Não abrir cadastro nem vender ainda.
 
 ## Etapas
-1. 🟡👤 Conta: código, SQL e RLS prontos e testados localmente (31 testes; Supabase simulado no app). Falta criar o projeto Supabase (limite de 2 grátis atingido) e rodar o verificador de segurança.
+1. 🟡👤 Conta: código, SQL e RLS prontos e testados localmente (28 testes de banco e 30 no navegador, com Supabase simulado). Falta criar o projeto Supabase (limite de 2 grátis atingido) e rodar o verificador de segurança.
 2. 🟡 Conformidade: textos em rascunho, banner, exportar, excluir conta. Falta advogado, dados da empresa e conferir CDC/Decreto 7.962 na fonte oficial.
 3. ✅ Importar e Exportar (ida e volta testada; OFX perde categoria e tipo de transferência)
 4. 🟡 Preços: proposta em web/config.js. Limites por plano NÃO são aplicados pelo app.
