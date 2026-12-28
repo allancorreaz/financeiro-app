@@ -121,3 +121,6 @@ addEventListener('online',sincronizar);document.addEventListener('visibilitychan
   try{ses.user=await api('/auth/v1/user');gravar(SK,ses);
    if(h.get('type')==='recovery'){const s=prompt('Nova senha (mínimo 8 caracteres)');if(s?.length>=8){await api('/auth/v1/user',{method:'PUT',body:{password:s}});toast('Senha trocada')}}}catch(e){ses=null}}
  render();if(ON&&ses)depoisDeEntrar()})();
+
+/* teclado: Esc fecha janelas */
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML&&!$('#aceite'))close()});

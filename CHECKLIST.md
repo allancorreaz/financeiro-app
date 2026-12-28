@@ -4,41 +4,49 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ feito e testado · 🟡 feito,
 
 Para continuar depois: retome na primeira etapa sem ✅. Atualize este arquivo a cada etapa (commit + push + verificação).
 
+**Resultado em 28/12/2026: PENDÊNCIAS.** Não abrir cadastro nem vender ainda.
+
 ## Etapas
-1. 🔄 Conta por usuário (Supabase grátis, RLS, consentimento, sincronização, Google preparado)
-2. ⬜ Conformidade (privacidade, cookies, termos, exportar/excluir, auditoria de terceiros, FAQ CDC)
-3. ⬜ Módulo "Importar e Exportar" (ida e volta testada)
-4. ⬜ Preços e planos (pesquisa, config única, consentimento de recorrência)
-5. ⬜ Cobrança de assinantes (painel admin, Pix/cartão em teste, webhooks, bloqueio no servidor)
-6. ⬜ Celular primeiro + página de apresentação
-7. ⬜ PDF de apresentação
-8. ⬜ Checklist abaixo (resultado: Aprovado / Pendências / Reprovado)
+1. 🟡👤 Conta: código, SQL e RLS prontos e testados localmente (31 testes; Supabase simulado no app). Falta criar o projeto Supabase (limite de 2 grátis atingido) e rodar o verificador de segurança.
+2. 🟡 Conformidade: textos em rascunho, banner, exportar, excluir conta. Falta advogado, dados da empresa e conferir CDC/Decreto 7.962 na fonte oficial.
+3. ✅ Importar e Exportar (ida e volta testada; OFX perde categoria e tipo de transferência)
+4. 🟡 Preços: proposta em web/config.js. Limites por plano NÃO são aplicados pelo app.
+5. 🟡👤 Cobrança: painel, bloqueio no servidor e webhook (regra testada no banco). Funções do Asaas NÃO testadas (sem conta/chave).
+6. ✅ Apresentação e celular (testado em 360/390 px no Chromium; falta iPhone real)
+7. ✅ PDF: docs/Meu Caixa apresentacao.pdf
+8. 🟡 Checklist abaixo
 
-## Checklist
+## Para ligar a nuvem (👤, nesta ordem)
+1. Liberar 1 vaga no Supabase (pausar um projeto é decisão sua) e criar o projeto `meu-caixa` em São Paulo.
+2. SQL Editor: rodar supabase/migrations/001_base.sql; depois rodar o Security Advisor.
+3. Colar URL e chave publishable em web/config.js; em Auth, definir Site URL e exigir senha de 8+.
+4. Login Google: no Google Cloud, criar um "ID do cliente OAuth (Web)"; depois colar no Supabase e pôr GOOGLE:true.
+5. Admin: inserir seu user_id na tabela admins.
+6. Venda (só depois): sair do Vercel Hobby (ex.: Cloudflare Pages, confirmar termos), conta Asaas sandbox, publicar as funções e os segredos.
+
+Taxas vistas em 28/12: Asaas sem mensalidade, Pix recebido R$ 1,99, cartão à vista R$ 0,49 + 2,99% (cópia da página de 27/10). Mercado Pago: não consegui abrir.
+
+## Checklist (✅ feito e testado · 🟡 parcial/sem teste completo · ⬜ pendente · 👤 depende de você)
 ### Conteúdo e conversão
-- ⬜ Título principal claro · ⬜ botão de ação no topo · ⬜ botão fixo no celular · ⬜ página de obrigado
-- ⬜ FAQ direto · ⬜ depoimentos reais autorizados (👤) · ⬜ contato e endereço reais (👤) · ⬜ 404 própria
+- ✅ título claro · ✅ botão no topo · ✅ botão fixo no celular · 🟡 obrigado (formulário só aparece com Supabase)
+- ✅ FAQ · 👤 depoimentos reais (nenhum; sem seção falsa) · 👤 contato/endereço (marcados [PREENCHER]) · ✅ 404
 ### Visual e celular
-- ⬜ logo, cores, fontes oficiais · ⬜ celular/tablet/computador · ⬜ botões grandes · ⬜ contraste
-- ⬜ teclado · ⬜ animações leves · ⬜ ícone na aba
+- 🟡 logo/cores/fontes (usei a identidade atual) · 🟡 tablet/computador sem teste visual · 🟡 botões (algumas pílulas 38 px)
+- 🟡 contraste sem medição formal · 🟡 teclado (Esc fecha; sem prender foco) · ✅ animações leves · ✅ ícone
 ### Velocidade
-- ⬜ conteúdo principal ≤2,5 s · ⬜ imagens leves · ⬜ sem salto no carregamento (medir)
+- ✅ conteúdo principal 0,9 s (apresentação) e 1,4 s (app), rede/CPU reduzidas, servidor local · ✅ sem salto (CLS 0) · 🟡 imagens sem compressão extra
 ### Google e IAs
-- ⬜ título/descrição por página · ⬜ um H1 por página · ⬜ alt · ⬜ prévia ao compartilhar
-- ⬜ sitemap · ⬜ enviar ao Google/Bing (👤) · ⬜ robôs liberados · ⬜ dados estruturados · ⬜ Google Meu Negócio (👤)
+- ✅ título/descrição · 🟡 um H1 nas páginas públicas (o app usa títulos H2) · ✅ alt · ✅ prévia ao compartilhar
+- ✅ sitemap · 👤 enviar no Search Console e Bing · ✅ robôs liberados · 🟡 dados estruturados do app (empresa depende do CNPJ) · 👤 Google Meu Negócio
 ### Segurança
-- ⬜ só HTTPS · ⬜ cabeçalhos · ⬜ sem segredos (inclui histórico git) · ⬜ validação no servidor
-- ⬜ limite de envios/antispam · ⬜ dependências sem falha crítica · ⬜ arquivos internos inacessíveis
-- ⬜ 2FA nas contas (👤) · ⬜ backup · ⬜ alerta de queda
+- ✅ HTTPS e cabeçalhos (CSP ainda permite script inline) · ✅ sem senha/chave no repositório e histórico · 🟡 validação e limite no servidor (SQL testado, não publicado; sem captcha)
+- ✅ site sem bibliotecas externas · 🟡 backend/ (não publicado) conferir com pip-audit · ✅ arquivos internos inacessíveis · 👤 2FA · ⬜👤 backup do banco (grátis não tem automático) · 👤 alerta de queda
 ### Privacidade e lei
-- ⬜ política e termos · ⬜ Aceitar/Rejeitar iguais · ⬜ rastreio só após aceite · ⬜ só dados necessários
-- ⬜ aceite com data/hora · ⬜ logs de acesso 6 meses · ⬜ licenças de fontes/imagens · ⬜ CNPJ (👤), preço total, 7 dias
+- 🟡 política/termos (rascunho) · ✅ Aceitar/Rejeitar iguais · ✅ medição só após aceite · ✅ só dados necessários
+- 🟡 aceite com data/hora e logs de 6 meses (testados no banco local) · ✅ fontes próprias com licença · 👤 CNPJ · 🟡 preço total e 7 dias (textos)
 ### Entrega
-- ⬜ domínio próprio (👤) · ⬜ medição de visitas só após aceite · ⬜ formulário/botões testados no ar
-- ⬜ créditos no rodapé · ⬜ código e acessos entregues (sem senhas)
+- 👤 domínio: comprar no Registro.br e adicionar em Vercel → Settings → Domains (nada comprado) · 🟡 Web Analytics ativado; conferir se chegam visitas
+- ✅ botões testados antes de publicar; no ar conferi páginas e cabeçalhos · ✅ créditos · ✅ código no GitHub (sem senhas)
 
-## Antes de vender
-- O plano Hobby da Vercel não permite uso comercial. Alternativa será indicada na etapa 5.
-
-## Diário
-- 28/12: checklist criado.
+## Atenção
+- O repositório é público: backend/uvicorn.err.log mostra um caminho do seu computador (sem segredo).
