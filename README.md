@@ -1,5 +1,7 @@
 # Meu Caixa
 
+**Status: em desenvolvimento.** O Meu Caixa (PWA) está publicado para uso/testes; a leitura automática do banco (Financeiro App) ainda não está ligada. Privacidade, termos e cookies: `web/privacidade.html`, `web/termos.html`, `web/cookies.html`.
+
 Controle financeiro pessoal em PWA: contas, cartão, orçamentos, objetivos, relatórios, gráficos, importação OFX/CSV e um agente por mensagem que funciona com regras no próprio aparelho, sem IA paga.
 
 ![Prévia do Meu Caixa (dados fictícios)](docs/previa.png)
@@ -77,3 +79,4 @@ financeiro-app/
 ## Próximo passo: app Expo (iOS)
 
 Ainda não criado. Vai consumir os endpoints `/contas` e `/transacoes` deste backend.
+
