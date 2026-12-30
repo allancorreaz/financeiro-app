@@ -1,5 +1,7 @@
-fastapi==0.115.0
-uvicorn[standard]==0.30.6
-sqlalchemy==2.0.35
-httpx==0.27.2
-python-dotenv==1.0.1
+# Backend arquivado/não publicado. Pisos mínimos com correções de segurança
+# conhecidas (starlette >= 1.0.1 via fastapi novo); rodar pip-audit antes de usar.
+fastapi>=0.133.0
+uvicorn[standard]>=0.34.0
+sqlalchemy>=2.0.36
+httpx>=0.28.0
+python-dotenv>=1.0.1

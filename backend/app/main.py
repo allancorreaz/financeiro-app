@@ -1,4 +1,4 @@
-﻿from fastapi import FastAPI
+from fastapi import FastAPI
 from contextlib import asynccontextmanager
 
 from app.config import settings
@@ -13,7 +13,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Financeiro App", lifespan=lifespan)
+app = FastAPI(title="Financeiro App", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 app.include_router(contas.router, tags=["contas"])
 app.include_router(webhook.router, tags=["webhook"])
@@ -22,4 +22,4 @@ app.include_router(webhook.router, tags=["webhook"])
 @app.get("/health")
 def health():
     """Endpoint simples pra keep-alive e checagem de que o backend está de pé."""
-    return {"status": "ok", "environment": settings.ENVIRONMENT}
+    return {"status": "ok"}

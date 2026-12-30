@@ -1,4 +1,4 @@
-﻿import hashlib
+import hashlib
 import hmac
 from fastapi import APIRouter, Request, HTTPException, Depends
 from sqlalchemy.orm import Session
@@ -17,7 +17,7 @@ def validar_assinatura(payload_bytes: bytes, assinatura_recebida: str) -> bool:
     Ver documentação da Pluggy para o nome exato do header de assinatura.
     """
     if not settings.PLUGGY_WEBHOOK_SECRET:
-        return not settings.is_production
+        return False  # sem segredo configurado, recusa tudo (fail-closed)
 
     esperado = hmac.new(
         settings.PLUGGY_WEBHOOK_SECRET.encode(),

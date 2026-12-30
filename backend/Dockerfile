@@ -7,7 +7,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-RUN mkdir -p /app/data
+RUN mkdir -p /app/data && useradd --system --no-create-home app && chown -R app /app
+USER app
 
 EXPOSE 8000
 
