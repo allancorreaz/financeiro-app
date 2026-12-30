@@ -1,3 +1,3 @@
-const C='meucaixa-v8';
+const C='meucaixa-v9';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icon.png','config.js','app.js','app.css','consent.css','io.js','nuvem.js','consent.js','fonts.css','privacidade.html','termos.html','cookies.html','cancelamento.html','paginas.js','paginas.css'])).then(()=>self.skipWaiting())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const x=r.clone();caches.open(C).then(c=>c.put(e.request,x))}return r}).catch(()=>caches.match(e.request)))});

@@ -124,3 +124,11 @@ addEventListener('online',sincronizar);document.addEventListener('visibilitychan
 
 /* teclado: Esc fecha janelas */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML&&!$('#aceite'))close()});
+/* teclado: ao abrir janela ou menu, o foco entra nela e o Tab não sai; ao fechar, volta */
+const FOCAVEIS='button:not([disabled]),input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea,a[href]';
+const dentro=()=>[...$('#modal').querySelectorAll(FOCAVEIS)].filter(e=>e.offsetParent!==null||e.getClientRects().length);
+let antes=null;
+new MutationObserver(()=>{const m=$('#modal');if(m.firstElementChild){if(!m.contains(document.activeElement))dentro()[0]?.focus()}else if(antes?.isConnected){antes.focus();antes=null}}).observe($('#modal'),{childList:true});
+document.addEventListener('focusin',e=>{if(!$('#modal').contains(e.target))antes=e.target});
+document.addEventListener('keydown',e=>{if(e.key!=='Tab'||!$('#modal').firstElementChild)return;const l=dentro();if(!l.length)return;const i=l.indexOf(document.activeElement);
+ if(e.shiftKey&&i<=0){e.preventDefault();l[l.length-1].focus()}else if(!e.shiftKey&&(i<0||i===l.length-1)){e.preventDefault();l[0].focus()}});

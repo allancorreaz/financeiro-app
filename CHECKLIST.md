@@ -31,8 +31,8 @@ Taxas vistas em 28/12: Asaas sem mensalidade, Pix recebido R$ 1,99, cartão à v
 - ✅ título claro · ✅ botão no topo · ✅ botão fixo no celular · 🟡 obrigado (formulário só aparece com Supabase)
 - ✅ FAQ · 👤 depoimentos reais (nenhum; sem seção falsa) · 👤 contato/endereço (marcados [PREENCHER]) · ✅ 404
 ### Visual e celular
-- 🟡 logo/cores/fontes (usei a identidade atual) · 🟡 tablet/computador sem teste visual · 🟡 botões (algumas pílulas 38 px)
-- 🟡 contraste sem medição formal · 🟡 teclado (Esc fecha; sem prender foco) · ✅ animações leves · ✅ ícone
+- 🟡 logo/cores/fontes (usei a identidade atual) · ✅ 390, 768 e 1366 px sem rolagem lateral (Chromium) · ✅ botões de 44 px ou mais nas pílulas
+- 🟡 contraste sem medição formal · ✅ teclado em menu (foco entra, Tab fica dentro, Esc volta) · ✅ animações leves · ✅ ícone
 ### Velocidade
 - ✅ conteúdo principal 0,9 s (apresentação) e 1,4 s (app), rede/CPU reduzidas, servidor local · ✅ sem salto (CLS 0) · 🟡 imagens sem compressão extra
 ### Google e IAs
