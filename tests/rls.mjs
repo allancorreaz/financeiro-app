@@ -17,6 +17,10 @@ r=await como(B,`delete from dados where user_id='${A}'`);t('B não apaga',!!r.er
 r=await como(B,`insert into dados(user_id,doc) values('${A}','{}') on conflict(user_id) do update set doc='{}'`);t('B não grava como A',!!r.erro);
 r=await como(B,'select * from consentimentos');t('consentimento isolado e com data',r.rows.length===1&&r.rows[0].em);
 r=await como(B,`insert into consentimentos(user_id,tipo,versao) values('${A}','marketing','v1')`);t('B não consente por A',!!r.erro);
+r=await como(B,`insert into consentimentos(user_id,tipo,versao) values('${B}','marketing','v1')`);t('insert direto de consentimento fechado',!!r.erro);
+r=await como(B,`select registrar_consentimento('termos','v1')`);t('aceite via RPC',!r.erro);
+r=await como(B,`select registrar_consentimento('recorrencia','v1')`);t('recorrência não é pelo cliente',!!r.erro);
+r=await como(B,`select registrar_consentimento('termos','versão com espaço!')`);t('versão inválida recusada',!!r.erro);
 r=await como(B,`update assinaturas set plano='completo'`);t('usuário não muda plano',!!r.erro);
 for(const tb of ['admins','acessos','eventos_pagamento'])t('fechada '+tb,!!(await como(A,'select * from '+tb)).erro);
 t('anon não lê',!!(await como('', 'select * from dados','anon')).erro);
@@ -37,4 +41,13 @@ await como(B,`select admin_bloquear('${A}',true)`);t('bloqueio manual vale',!!(a
 await como(A,'select registrar_acesso()');await como(A,'select excluir_minha_conta()');
 t('excluir apaga só a própria',(await db.query('select * from dados')).rows.length===1&&(await db.query('select * from auth.users')).rows.length===1);
 t('registro de acesso fica',(await db.query('select * from acessos')).rows.length===1);
+// formulário público: honeypot, limite por IP sem travar outro IP
+await db.exec(`select set_config('request.headers','{"x-forwarded-for":"203.0.113.9"}',false)`);
+r=await como('','select registrar_interesse(\'robo@exemplo.test\',\'v1\',\'preenchido\')','anon');
+t('honeypot ignora robô',!r.erro&&(await db.query('select * from interessados')).rows.length===0);
+for(let i=0;i<5;i++)await como('',`select registrar_interesse('p${i}@exemplo.test','v1','')`,'anon');
+r=await como('',`select registrar_interesse('sexto@exemplo.test','v1','')`,'anon');t('6º envio do mesmo IP barrado',!!r.erro);
+await db.exec(`select set_config('request.headers','{"x-forwarded-for":"203.0.113.10"}',false)`);
+r=await como('',`select registrar_interesse('outro@exemplo.test','v1','')`,'anon');t('outro IP não é travado',!r.erro);
+r=await como('',`select registrar_interesse('sem-arroba','v1','')`,'anon');t('e-mail inválido recusado',!!r.erro);
 console.log(`${ok} ok, ${fail} falhas`);process.exit(fail?1:0);

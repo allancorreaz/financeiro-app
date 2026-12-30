@@ -113,7 +113,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
    else{sit=await rpc('minha_situacao');toast('Assinatura cancelada')}render()})().catch(erro)}});
 document.addEventListener('submit',e=>{const f=e.target,d=()=>Object.fromEntries(new FormData(f));
  if(f.id==='login'){e.preventDefault();enviar.entrar(d(),e.submitter?.value==='criar').catch(erro)}
- if(f.id==='aceite'){e.preventDefault();api('/rest/v1/consentimentos',{method:'POST',body:{user_id:ses.user.id,tipo:'termos',versao:CFG.VERSAO_TERMOS}}).then(()=>{aceitou=ses.user.id;close();sincronizar()},erro)}
+ if(f.id==='aceite'){e.preventDefault();rpc('registrar_consentimento',{p_tipo:'termos',p_versao:CFG.VERSAO_TERMOS,p_aceito:true}).then(()=>{aceitou=ses.user.id;close();sincronizar()},erro)}
  if(f.id==='rec'){e.preventDefault();const x=d();funcao({acao:'assinar',plano:x.plano,periodo:x.periodo,cpf:x.cpf.replace(/\D/g,''),recorrencia:!!x.recorrencia,versao:CFG.VERSAO_TERMOS}).then(r=>{if(r.url)location.href=r.url},erro)}});
 addEventListener('online',sincronizar);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sincronizar()});
 (async()=>{const h=new URLSearchParams(location.hash.slice(1));

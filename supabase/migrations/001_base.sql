@@ -35,7 +35,7 @@ alter table public.acessos enable row level security;
 revoke all on public.dados,public.consentimentos,public.assinaturas,public.eventos_pagamento,public.admins,public.acessos from anon,authenticated;
 grant select,insert,update on public.dados to authenticated;
 grant select on public.consentimentos,public.assinaturas to authenticated;
-grant insert(user_id,tipo,versao,aceito) on public.consentimentos to authenticated;
+-- consentimento NÃO é inserido direto pelo cliente: só pela RPC registrar_consentimento (validada e com limite)
 
 -- situação calculada no servidor; tolerância de 5 dias
 create schema if not exists privado;
@@ -49,13 +49,13 @@ create function privado.situacao(a public.assinaturas) returns text language sql
 create function privado.pode_gravar() returns boolean language sql stable security definer set search_path='' as $$
   select coalesce((select privado.situacao(a) in ('ativo','atrasado') from public.assinaturas a where a.user_id=(select auth.uid())),true) $$;
 grant usage on schema privado to authenticated;
-grant execute on all functions in schema privado to authenticated;
+revoke execute on all functions in schema privado from public,anon,authenticated;
+grant execute on function privado.pode_gravar() to authenticated;  -- só o que a política de RLS chama
 
 create policy dados_ler on public.dados for select to authenticated using (user_id=(select auth.uid()));
 create policy dados_criar on public.dados for insert to authenticated with check (user_id=(select auth.uid()) and privado.pode_gravar());
 create policy dados_mudar on public.dados for update to authenticated using (user_id=(select auth.uid())) with check (user_id=(select auth.uid()) and privado.pode_gravar());
 create policy cons_ler on public.consentimentos for select to authenticated using (user_id=(select auth.uid()));
-create policy cons_criar on public.consentimentos for insert to authenticated with check (user_id=(select auth.uid()));
 create policy assin_ler on public.assinaturas for select to authenticated using (user_id=(select auth.uid()));
 -- eventos_pagamento, admins e acessos: sem política = ninguém lê pela API
 
@@ -84,13 +84,30 @@ begin
   if (select auth.uid()) is null then return; end if;
   delete from public.acessos where em < now()-interval '6 months';
   if not exists(select 1 from public.acessos where user_id=(select auth.uid()) and em>now()-interval '1 hour') then
-    insert into public.acessos(user_id,ip,agente) values((select auth.uid()),split_part(h->>'x-forwarded-for',',',1),left(h->>'user-agent',200));
+    insert into public.acessos(user_id,ip,agente) values((select auth.uid()),left(split_part(h->>'x-forwarded-for',',',1),64),left(h->>'user-agent',200));
   end if;
 end $$;
 create function public.cancelar_assinatura() returns void language sql security definer set search_path='' as $$
   update public.assinaturas set cancelada_em=now() where user_id=(select auth.uid()) and plano<>'gratis' $$;
 create function public.excluir_minha_conta() returns void language sql security definer set search_path='' as $$
   delete from auth.users where id=(select auth.uid()) $$;   -- acessos ficam 6 meses (obrigação legal)
+
+-- aceite registrado pelo servidor: valida tipo/versão, limita abuso e evita duplicado imediato
+create function public.registrar_consentimento(p_tipo text,p_versao text,p_aceito boolean default true) returns void
+language plpgsql security definer set search_path='' as $$
+begin
+  if (select auth.uid()) is null then raise exception 'não autenticado' using errcode='42501'; end if;
+  if p_tipo not in ('termos','marketing') then raise exception 'tipo inválido'; end if;  -- 'recorrencia' só o servidor de cobrança grava
+  if coalesce(p_versao,'') !~ '^[0-9A-Za-z._-]{1,40}$' then raise exception 'versão inválida'; end if;
+  if (select count(*) from public.consentimentos where user_id=(select auth.uid()) and em>now()-interval '1 hour')>=20 then
+    raise exception 'muitos registros, tente mais tarde'; end if;
+  if exists(select 1 from public.consentimentos where user_id=(select auth.uid()) and tipo=p_tipo and versao=p_versao
+      and aceito=coalesce(p_aceito,true) and em>now()-interval '1 minute') then return; end if;
+  insert into public.consentimentos(user_id,tipo,versao,aceito)
+    values((select auth.uid()),p_tipo,p_versao,coalesce(p_aceito,true));
+end $$;
+create index consentimentos_usuario_em on public.consentimentos(user_id,em desc);
+create index acessos_em on public.acessos(em);
 
 create function privado.exigir_admin() returns void language plpgsql set search_path='' as $$
 begin if not exists(select 1 from public.admins where user_id=(select auth.uid())) then raise exception 'só administrador' using errcode='42501'; end if; end $$;
@@ -118,9 +135,9 @@ begin
   return 'ok';
 end $$;
 
-revoke execute on function public.minha_situacao(),public.registrar_acesso(),public.cancelar_assinatura(),public.excluir_minha_conta(),
+revoke execute on function public.minha_situacao(),public.registrar_acesso(),public.cancelar_assinatura(),public.excluir_minha_conta(),public.registrar_consentimento(text,text,boolean),
   public.admin_listar(),public.admin_bloquear(uuid,boolean),public.processar_pagamento(text,text,text) from public,anon,authenticated;
-grant execute on function public.minha_situacao(),public.registrar_acesso(),public.cancelar_assinatura(),public.excluir_minha_conta(),
+grant execute on function public.minha_situacao(),public.registrar_acesso(),public.cancelar_assinatura(),public.excluir_minha_conta(),public.registrar_consentimento(text,text,boolean),
   public.admin_listar(),public.admin_bloquear(uuid,boolean) to authenticated;
 grant execute on function public.processar_pagamento(text,text,text) to service_role;
 
@@ -130,12 +147,25 @@ create table public.interessados(
   versao text not null, em timestamptz not null default now());
 alter table public.interessados enable row level security;
 revoke all on public.interessados from anon,authenticated;
+create index interessados_em on public.interessados(em);
+create table privado.tentativas_interesse(ip text not null, em timestamptz not null default now());
+create index tentativas_interesse_ip_em on privado.tentativas_interesse(ip,em desc);
 create function public.registrar_interesse(p_email text,p_versao text,p_site text default '') returns void
 language plpgsql security definer set search_path='' as $$
+declare h json := coalesce(nullif(current_setting('request.headers',true),'')::json,'{}');
+declare v_ip text := left(split_part(h->>'x-forwarded-for',',',1),64);
 begin
   if coalesce(p_site,'')<>'' then return; end if;  -- armadilha para robô
-  if (select count(*) from public.interessados where em>now()-interval '1 hour')>=30 then raise exception 'muitos envios, tente mais tarde'; end if;
-  insert into public.interessados(email,versao) values(lower(trim(p_email)),left(p_versao,40)) on conflict do nothing;
+  if lower(trim(coalesce(p_email,''))) !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' or length(p_email)>120 then raise exception 'e-mail inválido'; end if;
+  if coalesce(p_versao,'') !~ '^[0-9A-Za-z._-]{1,40}$' then raise exception 'versão inválida'; end if;
+  delete from privado.tentativas_interesse where em<now()-interval '1 day';
+  -- limite por IP (não trava todo mundo) + teto global de segurança
+  if v_ip<>'' and (select count(*) from privado.tentativas_interesse t where t.ip=v_ip and t.em>now()-interval '1 hour')>=5 then
+    raise exception 'muitos envios, tente mais tarde'; end if;
+  if (select count(*) from privado.tentativas_interesse where em>now()-interval '1 hour')>=100 then
+    raise exception 'muitos envios, tente mais tarde'; end if;
+  if v_ip<>'' then insert into privado.tentativas_interesse(ip) values(v_ip); end if;
+  insert into public.interessados(email,versao) values(lower(trim(p_email)),p_versao) on conflict do nothing;
 end $$;
 revoke execute on function public.registrar_interesse(text,text,text) from public;
 grant execute on function public.registrar_interesse(text,text,text) to anon,authenticated;
