@@ -123,12 +123,12 @@ async function importarTudo(file,dest){try{
 function delimitedExato(txt){const rows=[];let row=[],c='',q=false;txt=txt.replace(/^\uFEFF/,'');for(let i=0;i<txt.length;i++){const x=txt[i];if(q){if(x==='"'){if(txt[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"'&&!c)q=true;else if(x===';'){row.push(c);c=''}else if(x==='\n'){row.push(c);rows.push(row);row=[];c=''}else if(x!=='\r')c+=x}row.push(c);rows.push(row);return rows.filter(r=>r.some(Boolean))}
 
 V['Importar e Exportar']=()=>`<section class="card"><h2>Exportar</h2><p class="mut">Contas, cartões, lançamentos, categorias, orçamentos e objetivos.</p>
- <div class="two" style="margin-top:10px"><button class="btn" data-a="exp" data-v="xlsx">Excel</button><button class="btn" data-a="exp" data-v="json">JSON (backup)</button><button class="btn sec" data-a="exp" data-v="pdf">PDF</button><button class="btn sec" data-a="exp" data-v="ofx">OFX (lançamentos)</button></div>
- <div style="margin-top:12px">${sel('modcsv','CSV de um módulo',Object.keys(MOD).map(m=>[m,m]),'transacoes')}</div><button class="btn sec" style="margin-top:8px" data-a="exp" data-v="csv">Baixar CSV</button></section>
+ <div class="two mt10"><button class="btn" data-a="exp" data-v="xlsx">Excel</button><button class="btn" data-a="exp" data-v="json">JSON (backup)</button><button class="btn sec" data-a="exp" data-v="pdf">PDF</button><button class="btn sec" data-a="exp" data-v="ofx">OFX (lançamentos)</button></div>
+ <div class="mt12">${sel('modcsv','CSV de um módulo',Object.keys(MOD).map(m=>[m,m]),'transacoes')}</div><button class="btn sec mt8" data-a="exp" data-v="csv">Baixar CSV</button></section>
  <section class="card"><h2>Importar</h2><label for="dest">Destino (se o arquivo não disser a conta)</label><select id="dest">${db.accounts.map(a=>`<option value="a:${esc(a.id)}">${esc(a.name)}</option>`).join('')}${db.cards.map(c=>`<option value="c:${esc(c.id)}">Cartão ${esc(c.name)}</option>`).join('')}</select>
- <label for="arq" style="margin-top:10px">Arquivo</label><input id="arq" type="file" accept=".xlsx,.ods,.csv,.tsv,.txt,.ofx,.qfx,.qif,.json,.html,.htm">
- <p class="mut" style="margin-top:8px">Lê: Excel (.xlsx), ODS, CSV, TSV, TXT, OFX/QFX, QIF, JSON e tabela HTML. <b>Não lê:</b> PDF, foto ou print, Excel antigo (.xls) e arquivos com senha.</p>
- <p class="mut">OFX não guarda categoria nem tipo de transferência. Para uma cópia completa use Excel ou JSON.</p>${db.lastImport?.length?'<button class="btn sec" style="margin-top:10px" data-a="undoimp">Desfazer última importação</button>':''}</section>`;
+ <label for="arq" class="mt10">Arquivo</label><input id="arq" type="file" accept=".xlsx,.ods,.csv,.tsv,.txt,.ofx,.qfx,.qif,.json,.html,.htm">
+ <p class="mut mt8">Lê: Excel (.xlsx), ODS, CSV, TSV, TXT, OFX/QFX, QIF, JSON e tabela HTML. <b>Não lê:</b> PDF, foto ou print, Excel antigo (.xls) e arquivos com senha.</p>
+ <p class="mut">OFX não guarda categoria nem tipo de transferência. Para uma cópia completa use Excel ou JSON.</p>${db.lastImport?.length?'<button class="btn sec mt10" data-a="undoimp">Desfazer última importação</button>':''}</section>`;
 MENU.push('Importar e Exportar');
 document.addEventListener('change',e=>{if(e.target.id==='arq'&&e.target.files[0]){importarTudo(e.target.files[0],$('#dest').value)}},true);  /* captura: roda antes do handler antigo limpar o campo */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a="exp"]');if(!b)return;const v=b.dataset.v;
