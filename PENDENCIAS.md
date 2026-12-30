@@ -1,6 +1,6 @@
 # Meu Caixa: o que falta
 
-**Status em 26/12/2026: não está finalizado.** Há uma primeira versão no ar (https://meu-caixa-sand.vercel.app) para uso pessoal em teste, com dados digitados ou importados.
+**Status em 30/12/2026: não está finalizado (em desenvolvimento).** Há uma primeira versão no ar (https://meu-caixa-sand.vercel.app) para uso pessoal em teste, com dados digitados ou importados.
 
 ## Já testado (navegador automatizado, dados fictícios)
 - [x] Registro por mensagem no agente e perguntas "posso gastar hoje" e "onde economizar"
@@ -23,14 +23,14 @@
 - [ ] Ler print ou foto de movimentações
 - [ ] Integração direta com IA (hoje só copia um resumo para colar)
 - [ ] Voz própria (hoje só o microfone do teclado)
-- [ ] Login com Google e dados na nuvem (Supabase)
+- [ ] Ligar a nuvem: código, SQL com RLS e telas prontos e testados localmente; falta criar o projeto Supabase (limite de 2 projetos grátis) — passo a passo em supabase/README.md. Login Google depois disso
 - [ ] Testar no iPhone as frases do agente e o cadastro de cartão
 - [ ] Sincronizar entre aparelhos
 
 ## 3. Antes de vender
 - [ ] Validar com 5 pessoas por 2 semanas
-- [ ] Login, banco na nuvem e isolamento de dados por usuário (RLS)
-- [ ] Política de privacidade, termos e exclusão de conta (LGPD)
+- [x] Isolamento de dados por usuário no código/SQL (RLS, 33 testes locais); falta validar no projeto Supabase real com 2 contas
+- [ ] Revisão jurídica de privacidade/termos/cookies (rascunhos no ar, banner Aceitar/Recusar/Personalizar, exclusão de conta no código) e dados da empresa [PREENCHER]
 - [ ] Hospedagem que permita uso comercial (o plano Hobby da Vercel não permite)
 - [ ] Preço e forma de cobrança, e custo do Open Finance confirmado com o fornecedor
 

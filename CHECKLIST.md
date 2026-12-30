@@ -4,7 +4,7 @@ Legenda: ⬜ pendente · 🔄 em andamento · ✅ feito e testado · 🟡 feito,
 
 Para continuar depois: retome na primeira etapa sem ✅. Atualize este arquivo a cada etapa (commit + push + verificação).
 
-**Resultado em 28/12/2026: PENDÊNCIAS.** Não abrir cadastro nem vender ainda.
+**Resultado em 30/12/2026: PENDÊNCIAS.** CSP sem unsafe-inline, logs removidos do repo público, consentimento via RPC e limite por IP (33 testes de banco). Não abrir cadastro nem vender ainda.
 
 ## Etapas
 1. 🟡👤 Conta: código, SQL e RLS prontos e testados localmente (28 testes de banco e 30 no navegador, com Supabase simulado). Falta criar o projeto Supabase (limite de 2 grátis atingido) e rodar o verificador de segurança.
@@ -39,8 +39,8 @@ Taxas vistas em 28/12: Asaas sem mensalidade, Pix recebido R$ 1,99, cartão à v
 - ✅ título/descrição · 🟡 um H1 nas páginas públicas (o app usa títulos H2) · ✅ alt · ✅ prévia ao compartilhar
 - ✅ sitemap · 👤 enviar no Search Console e Bing · ✅ robôs liberados · 🟡 dados estruturados do app (empresa depende do CNPJ) · 👤 Google Meu Negócio
 ### Segurança
-- ✅ HTTPS e cabeçalhos (CSP ainda permite script inline) · ✅ sem senha/chave no repositório e histórico · 🟡 validação e limite no servidor (SQL testado, não publicado; sem captcha)
-- ✅ site sem bibliotecas externas · ⬜ backend/ (não publicado) tem falhas conhecidas no starlette 0.38.6: atualizar antes de usar · ✅ arquivos internos inacessíveis · 👤 2FA · ⬜👤 backup do banco (grátis não tem automático) · 👤 alerta de queda
+- ✅ HTTPS e cabeçalhos (CSP sem unsafe-inline desde 30/12/2026) · ✅ sem senha/chave no repositório e histórico · 🟡 validação e limite no servidor (SQL testado, não publicado; sem captcha)
+- ✅ site sem bibliotecas externas · 🟡 backend/ arquivado e não publicado; pisos de dependência fora do starlette vulnerável, rodar pip-audit antes de qualquer uso · ✅ arquivos internos inacessíveis · 👤 2FA · ⬜👤 backup do banco (grátis não tem automático) · 👤 alerta de queda
 ### Privacidade e lei
 - 🟡 política/termos (rascunho) · ✅ Aceitar/Rejeitar iguais · ✅ medição só após aceite · ✅ só dados necessários
 - 🟡 aceite com data/hora e logs de 6 meses (testados no banco local) · ✅ fontes próprias com licença · 👤 CNPJ · 🟡 preço total e 7 dias (textos)
@@ -49,4 +49,4 @@ Taxas vistas em 28/12: Asaas sem mensalidade, Pix recebido R$ 1,99, cartão à v
 - ✅ botões testados antes de publicar; no ar conferi páginas e cabeçalhos · ✅ créditos · ✅ código no GitHub (sem senhas)
 
 ## Atenção
-- O repositório é público: backend/uvicorn.err.log mostra um caminho do seu computador (sem segredo).
+- O repositório é público: os logs do backend foram removidos em 30/12/2026 (o histórico antigo ainda os contém; era só um caminho local, sem segredo).
