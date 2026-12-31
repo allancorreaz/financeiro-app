@@ -1,0 +1,30 @@
+/* ALDO consultivo: flutuante acima do WhatsApp, chat tela cheia no celular. */
+.aldo-wa{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;width:56px;height:56px;border-radius:50%;background:#22c55e;color:#171717;display:grid;place-items:center;box-shadow:0 6px 24px #000a}
+.aldo-fab-btn{position:fixed;right:calc(16px + env(safe-area-inset-right));bottom:calc(84px + env(safe-area-inset-bottom));z-index:61;width:56px;height:56px;border-radius:50%;border:0;padding:0;overflow:hidden;background:#1c1c1c;box-shadow:0 6px 24px #000a;cursor:pointer}
+.aldo-fab-btn img{width:56px;height:56px;border-radius:50%;object-fit:cover;display:block}
+.aldo-painel{position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:70;max-height:82dvh;display:flex;flex-direction:column;background:#1b1b1b;border:1px solid #353535;border-radius:16px;box-shadow:0 12px 40px #000c;color:#ededed;font:15px/1.55 'DM Sans',system-ui,sans-serif}
+@media(min-width:720px){.aldo-painel{left:auto;width:400px}}
+.aldo-painel.cheia{inset:0;max-height:none;border-radius:0}
+.aldo-topo{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #353535}
+.aldo-topo img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.aldo-topo .tit{flex:1;min-width:0}
+.aldo-topo small{display:block;color:#b8b8b8}
+.aldo-icone{min-width:44px;min-height:44px;border:0;border-radius:50%;background:transparent;color:#ededed;font-size:18px;cursor:pointer}
+.aldo-parar{min-height:44px;border:0;border-radius:10px;background:#dc2626;color:#fff;font-weight:800;padding:0 14px;cursor:pointer}
+.aldo-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.aldo-msg{background:#26262a;border-radius:14px;padding:10px 12px;white-space:pre-wrap;max-width:92%}
+.aldo-msg.eu{background:#d4d4d8;color:#171717;align-self:flex-end}
+.aldo-msg .cab{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;margin-bottom:4px}
+.aldo-msg .cab img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.aldo-msg a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.aldo-digitando{display:flex;gap:5px;padding:12px}
+.aldo-digitando span{width:8px;height:8px;border-radius:50%;background:#b8b8b8;animation:aldo-pulo 1s infinite}
+.aldo-digitando span:nth-child(2){animation-delay:.15s}
+.aldo-digitando span:nth-child(3){animation-delay:.3s}
+@keyframes aldo-pulo{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.aldo-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 10px}
+.aldo-chip{min-height:44px;border:1px solid #555;border-radius:999px;background:transparent;color:#ededed;padding:8px 14px;font:600 13px 'DM Sans',sans-serif;cursor:pointer}
+.aldo-form{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #353535}
+.aldo-form input{flex:1;min-width:0;min-height:48px;background:#29292c;border:1px solid #555;border-radius:10px;color:#ededed;padding:10px;font-size:16px}
+.aldo-form button{min-width:52px;min-height:48px;border:0;border-radius:10px;background:#d4d4d8;color:#171717;font-weight:800;cursor:pointer}
+.aldo-destaque{outline:3px solid #4ade80;outline-offset:4px;border-radius:8px}
