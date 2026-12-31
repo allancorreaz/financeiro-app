@@ -20,6 +20,7 @@ function fresh(){
 let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!db||!db.tx)db=fresh();
 let view='Resumo',month=today().slice(0,7),filter='todas',query='',chat=[];
+let aldoChips=null,aldoEmail=null,aldoResumo=undefined,aldoPendente=null,aldoFluxo=null,aldoFormulario=null,aldoClique=null;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Não consegui salvar neste navegador')}}
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2500)}
 
@@ -84,8 +85,9 @@ Transações(){const l=inMonth(month).filter(t=>(filter==='todas'||(filter==='pe
 Contas(){return`<section class="card">${db.accounts.map(a=>`<button class="row" data-a="account" data-id="${a.id}">${badge(a)}<div class="g"><div>${esc(a.name)}</div>${a.final?`<div class="mut">final ${esc(a.final)}</div>`:''}</div><div class="r">${R(accBalance(a))}</div></button>`).join('')}</section><button class="btn" data-a="account">Nova conta</button><button class="btn sec" data-a="transfer">Transferir entre contas</button><button class="btn sec" data-a="adjust">Reajustar saldo</button>`},
 Cartões(){return db.cards.map(c=>{const l=db.tx.filter(t=>t.card===c.id&&t.inv===month),tot=invTotal(l),used=invTotal(db.tx.filter(t=>t.card===c.id&&!isPaid(t)&&(!t.group||t.of||t.inv<=month))),paid=db.invPaid[c.id+'|'+month];
  return`<section class="card"><button class="row" data-a="card" data-id="${c.id}">${badge(c)}<div class="g"><div>${esc(c.name)}${c.final?' · final '+esc(c.final):''}</div><div class="mut">fecha dia ${c.close} · vence dia ${c.due}</div></div><div class="r">${R(tot)}</div></button>${c.limit?`<div class="mut">Limite livre ${R(c.limit-used)}</div><div class="bar"><i data-w="${Math.min(100,used/c.limit*100)}" data-bg="var(--ac)"></i></div>`:''}${l.map(txRow).join('')}<button class="btn sec mt10" data-a="payinv" data-id="${c.id}">${paid?'Fatura paga ✓ (desfazer)':'Marcar fatura como paga'}</button></section>`}).join('')+'<button class="btn" data-a="card">Novo cartão</button>'},
-Agente(){const tips=['gastei 35,90 no mercado hoje','comprei 300 reais no crédito em 3x','recebi 2000 de salário todo mês','cadastrar cartão Nubank final 1234 fecha dia 28 vence dia 5','quanto gastei com transporte?','posso gastar hoje?','onde economizar?'];
- return`<p class="aldo-cab"><img class="aldo-avatar" src="aldo-112.webp" srcset="aldo-112.webp 1x, aldo-224.webp 2x" alt="ALDO, assistente do Allan" width="38" height="38"><strong>ALDO, assistente do Meu Caixa</strong></p><p class="mut">Funciona com regras no próprio aparelho, sem IA paga. Para falar, use o microfone do teclado.</p>${chat.map(m=>`<div class="msg ${m.me?'me':''}">${m.me?'':'<img class="aldo-msg" src="aldo-112.webp" alt="ALDO, assistente do Allan" width="24" height="24"><strong>ALDO</strong> '}${esc(m.t)}</div>`).join('')}<div class="pills">${tips.map(t=>`<button class="pill" data-a="tip">${t}</button>`).join('')}</div><form id="chat" class="flex8"><input id="say" aria-label="Mensagem" placeholder="gastei 20 no lanche" autocomplete="off"><button class="btn wauto">Enviar</button></form>`},
+Agente(){const tips=aldoChips||['O que posso fazer?','Lançamento guiado','gastei 35,90 no mercado hoje','posso gastar hoje?','O que vence?','quanto gastei com transporte?','onde economizar?'];
+ const ocupado=aldoPendente||aldoFluxo||aldoEmail||aldoFormulario||aldoClique;
+ return`<p class="aldo-cab"><img class="aldo-avatar" src="aldo-112.webp" srcset="aldo-112.webp 1x, aldo-224.webp 2x" alt="ALDO, assistente do Allan" width="38" height="38"><strong>ALDO, assistente do Meu Caixa</strong></p><p class="mut">Funciona por regras no próprio aparelho, sem IA externa. Me diga o que quer fazer que eu conduzo passo a passo, mostro na tela e confirmo antes de alterar. Homologação: nuvem desligada, dados neste aparelho. Para falar, use o microfone do teclado.</p><div class="flex8">${ocupado?'<button class="btn aldo-parar-btn" data-a="aldo-parar">PARAR</button>':''}<button class="btn sec wauto" data-a="aldo-cheia">Tela cheia</button><button class="btn sec wauto" data-a="go" data-v="Resumo">Minimizar</button></div>${chat.map(m=>`<div class="msg ${m.me?'me':''}">${m.me?'':'<img class="aldo-msg" src="aldo-112.webp" alt="ALDO, assistente do Allan" width="24" height="24"><strong>ALDO</strong> '}${esc(m.t)}${m.link?` <a href="${esc(m.link.href)}" ${m.link.href.startsWith('http')?'target="_blank" rel="noopener"':''}>${esc(m.link.rotulo)}</a>`:''}</div>`).join('')}<div class="pills">${tips.map(t=>`<button class="pill" data-a="tip">${esc(t)}</button>`).join('')}</div><form id="chat" class="flex8"><input id="say" aria-label="Mensagem" placeholder="Ex.: o que posso fazer?" autocomplete="off"><button class="btn wauto">Enviar</button></form>`},
 Orçamentos(){const spent=Object.fromEntries(byCat(month));return`<p class="mut">Toque numa categoria para definir o limite mensal.</p><section class="card">${db.cats.filter(c=>c.type==='d').map(c=>{const v=spent[c.id]||0,p=c.budget?v/c.budget*100:0;return`<button class="row" data-a="category" data-id="${c.id}"><div class="g"><div>${esc(c.name)}</div><div class="bar"><i data-w="${Math.min(100,p)}" data-bg="${p>100?'#f08a86':p>=80?'#f6cf7a':esc(c.color)}"></i></div></div><div class="r">${R(v)}<div class="mut">${c.budget?'de '+R(c.budget):'sem limite'}</div></div></button>`}).join('')}</section>`},
 Objetivos(){return db.goals.map(g=>{const p=Math.min(100,g.saved/g.target*100||0);return`<button class="card tl" data-a="goal" data-id="${g.id}"><h2>${esc(g.name)}</h2>${R(g.saved)} de ${R(g.target)}<div class="bar"><i data-w="${p}" data-bg="var(--ac)"></i></div><div class="mut">${g.date&&g.saved<g.target?'Guardar '+R(Math.ceil((g.target-g.saved)/Math.max(1,(new Date(g.date+'-01')-new Date(month+'-01'))/26298e5)))+' por mês até '+mName(g.date):Math.round(p)+'% concluído'}</div></button>`}).join('')+'<button class="btn" data-a="goal">Novo objetivo</button>'},
 Gráficos(){return`<section class="card"><h2>Despesas por categoria</h2>${donut(byCat(month))}<div class="mt14">${ranking('d')}</div></section><section class="card"><h2>Receitas × despesas</h2>${bars([-5,-4,-3,-2,-1,0].map(n=>addM(month,n)))}</section><section class="card"><h2>Dia a dia</h2>${daily(month)}</section>`},
@@ -98,7 +100,7 @@ Dados(){return`<section class="card"><h2>Importar extrato ou fatura</h2><p class
  <section class="card"><h2>Backup</h2><p class="mut">Os dados ficam só neste aparelho. Faça backup toda semana.</p><button class="btn my10" data-a="backup">Gerar backup</button><label for="rest">Restaurar arquivo de backup</label><input type="file" id="rest" accept=".json,.txt"><button class="btn sec mt10" data-a="wipe">Apagar tudo</button></section>`}
 };
 const MENU=['Resumo','Contas','Transações','Cartões','Agente','Orçamentos','Objetivos','Relatórios','Gráficos','Categorias','Dados'];
-function render(){$('#app').innerHTML=`<header><button class="ib" data-a="menu" aria-label="Menu">☰</button><div class="mon"><button class="ib" data-a="month" data-v="-1" aria-label="Mês anterior">‹</button>${mName(month,month.slice(0,4)===today().slice(0,4)?{month:'long'}:{month:'short',year:'numeric'})}<button class="ib" data-a="month" data-v="1" aria-label="Próximo mês">›</button></div><button class="ib" data-a="go" data-v="Dados" aria-label="Importar e backup">⋯</button></header><main>${view!=='Resumo'?`<h1 class="fs22">${view}</h1>`:''}${V[view]()}</main><footer class="credit">Desenvolvido por <a href="https://www.contatoallancorrea.com.br/" target="_blank" rel="noopener">Allan Correa</a></footer>${view==='Agente'?'':'<button class="fab ag" data-a="go" data-v="Agente" aria-label="Abrir o ALDO, assistente do Meu Caixa"><img class="aldo-fab" src="aldo-112.webp" srcset="aldo-112.webp 1x, aldo-224.webp 2x" alt="ALDO, assistente do Allan" width="60" height="60"></button><button class="fab" data-a="new" aria-label="Novo lançamento">+</button>'}`}
+function render(){$('#app').innerHTML=`<header><button class="ib" data-a="menu" aria-label="Menu">☰</button><div class="mon"><button class="ib" data-a="month" data-v="-1" aria-label="Mês anterior">‹</button>${mName(month,month.slice(0,4)===today().slice(0,4)?{month:'long'}:{month:'short',year:'numeric'})}<button class="ib" data-a="month" data-v="1" aria-label="Próximo mês">›</button></div><button class="ib" data-a="go" data-v="Dados" aria-label="Importar e backup">⋯</button></header><main>${view!=='Resumo'?`<h1 class="fs22">${view}</h1>`:''}${V[view]()}</main><footer class="credit">Desenvolvido por <a href="https://www.contatoallancorrea.com.br/" target="_blank" rel="noopener">Allan Correa</a></footer>${view==='Agente'?'':'<a class="fab wa" href="https://wa.me/5521974867618?text=Ol%C3%A1%2C%20Allan!%20Vim%20pelo%20Meu%20Caixa%20e%20quero%20tirar%20uma%20d%C3%BAvida." target="_blank" rel="noopener" aria-label="Falar com o Allan no WhatsApp"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg></a><button class="fab ag" data-a="go" data-v="Agente" aria-label="Abrir o ALDO, assistente do Meu Caixa"><img class="aldo-fab" src="aldo-112.webp" srcset="aldo-112.webp 1x, aldo-224.webp 2x" alt="ALDO, assistente do Allan" width="60" height="60"></button><button class="fab" data-a="new" aria-label="Novo lançamento">+</button>'}`}
 
 /* janelas */
 function sheet(html,onSave,onDel){$('#modal').innerHTML=`<div class="shade"><form class="sheet" id="f">${html}<button class="btn">Salvar</button>${onDel?'<button type="button" class="btn sec out" id="del">Excluir</button>':''}<button type="button" class="btn sec" data-a="close">Cancelar</button></form></div>`;
@@ -238,16 +240,160 @@ function registerNew(t){
  db.cards.push({id:id(),name:main[1],bank:main[0],final,limit:lim?cents(lim[1])*(lim[2]?1000:1):0,close,due,acc:payer.id});save();
  return`Cartão ${main[1]}${final?' final '+final:''} cadastrado. Fecha dia ${close}, vence dia ${due}, pago pela conta ${payer.name}.`}
 
+function aldoParar(){
+ if(aldoEmail){const r=ALDO.avancarEmail(aldoEmail,'cancelar');aldoEmail=null;aldoChips=r.chips;return r.texto}
+ if(aldoFluxo){const feitos=aldoFluxo.tipo?'tipo escolhido':aldoFluxo.valor?'valor informado':'nenhum passo concluído';aldoFluxo=null;aldoChips=null;return`Cancelei o lançamento guiado. Já feito: ${feitos}. Não foi feito: lançar. Nada foi alterado.`}
+ if(aldoPendente){const p=aldoPendente;aldoPendente=null;aldoChips=null;return`Cancelei. Não foi feito: ${p.resumo} Nada foi alterado.`}
+ if(aldoFormulario){const feitos=aldoFormulario.campos.slice(0,aldoFormulario.indice).map(c=>c.rotulo);aldoFormulario=null;aldoChips=null;return`Parei o preenchimento. Já feito: ${feitos.length?feitos.join(', '):'nenhum campo'}. Não foi feito: enviar o formulário.`}
+ if(aldoClique){aldoClique=null;aldoChips=null;return'Parei: não cliquei em nada.'}
+ return'Não havia ação em andamento. Nada foi alterado.'}
+function aldoAplicar(r){if(r.email!==undefined)aldoEmail=r.email;if(r.resumoDescoberta)aldoResumo=r.resumoDescoberta;
+ aldoChips=r.chips||aldoChips;if(r.link)chat.push({t:'',link:r.link});return r.texto}
+function aldoConfirmarPendente(){const p=aldoPendente;aldoPendente=null;aldoChips=['Desfazer','O que posso fazer?'];
+ const t=norm(p.msg.normalize('NFC'));
+ if(p.tipo==='cartao')return registerNew(t);
+ if(p.tipo==='saldo'){const aj=t.match(/(?:reajust|ajust|corrig)\w*\s+(?:o\s+)?saldo\b.*?\b(?:para|pra)\s+(?:r\$\s*)?(-?[\d.,]+)/);
+  const bk=bankIn(t),a=(bk&&db.accounts.find(x=>bankOf(x)===bk))||db.accounts[0];
+  adjustTo(a,money2(aj[1]));return`Saldo de ${a.name} agora é ${R(accBalance(a))}. Se errou, peça “desfazer” ou reajuste de novo.`}
+ return register(p.msg,t)+' Se errou, toque em Desfazer.'}
+function aldoTela(msg){const cmd=ALDO.interpretarComandoTela(msg,true);if(!cmd)return null;
+ const destacar=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('aldo-destaque');setTimeout(()=>el.classList.remove('aldo-destaque'),2400)};
+ const clicaveis=()=>[...document.querySelectorAll('a[href],button')].filter(el=>el.getBoundingClientRect().height>0&&!el.closest('#chat'));
+ const achar=termo=>{const alvo=ALDO.norm(termo),rot=el=>ALDO.norm(el.getAttribute('aria-label')||el.textContent||'');
+  return clicaveis().find(el=>rot(el)===alvo)||clicaveis().find(el=>rot(el).includes(alvo))||null};
+ if(cmd.tipo==='topo'){scrollTo({top:0,behavior:'smooth'});return'Voltei ao topo da tela.'}
+ if(cmd.tipo==='tela-cheia'){if(cmd.entrar)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+  return cmd.entrar?'Tela cheia aberta. Esc ou “sair da tela cheia” voltam ao normal.':'Saí da tela cheia. A conversa continua aqui.'}
+ if(cmd.tipo==='minimizar'){setTimeout(()=>{view='Resumo';render();scrollTo(0,0)},500);return'Minimizei o ALDO — a conversa fica guardada na tela Agente.'}
+ if(cmd.tipo==='cookies'){const b=document.querySelector('[data-cookies]');if(b)b.click();
+  else{try{localStorage.removeItem('meucaixa.consent')}catch(e){}setTimeout(()=>location.reload(),600)}
+  return'Abri as preferências de cookies: essenciais sempre ligados, medição só se você aceitar. Recusar é respeitado.'}
+ if(cmd.tipo==='tema')return'Este app não tem troca de tema claro/escuro na interface, então não vou fingir que mudei.';
+ if(cmd.tipo==='voltar'){setTimeout(()=>history.back(),400);return'Voltando para a página anterior…'}
+ if(cmd.tipo==='imprimir'){setTimeout(()=>window.print(),400);return'Abrindo a impressão do navegador — quem confirma é você.'}
+ if(cmd.tipo==='menu'){const b=document.querySelector('[data-a="menu"]');if(b){destacar(b);setTimeout(()=>b.click(),400);return cmd.abrir?'Menu aberto na tela.':'Menu fechado.'}return'Não achei o botão de menu nesta tela.'}
+ if(cmd.tipo==='navegar'){view=cmd.view;setTimeout(()=>{render();scrollTo(0,0)},350);return`Abrindo ${cmd.rotulo} para você ver…`}
+ if(cmd.tipo==='buscar'){query=cmd.termo;view='Transações';setTimeout(()=>{render();scrollTo(0,0)},350);
+  return`Buscando “${cmd.termo}” nas transações (filtro aplicado na tela).`}
+ if(cmd.tipo==='exportar'){view='Dados';const termo=cmd.termo;
+  setTimeout(()=>{render();scrollTo(0,0);setTimeout(()=>{
+   const alvo=/backup/.test(termo)?document.querySelector('[data-a="backup"]'):
+    [...document.querySelectorAll('[data-a="exp"]')].find(el=>ALDO.norm(el.textContent).includes(ALDO.norm(termo).split(' ')[0]));
+   if(alvo){destacar(alvo);setTimeout(()=>alvo.click(),600)}},500)},350);
+  return'Abrindo Dados e baixando o que você pediu — o arquivo sai do seu aparelho, sem passar por servidor.'}
+ if(cmd.tipo==='clicar'){const alvo=achar(cmd.termo);
+  if(!alvo)return`Não achei um botão visível chamado “${cmd.termo}” nesta tela, e não vou inventar. Me diga a tela (ex.: “abrir cartões”) ou o nome exato do botão.`;
+  destacar(alvo);
+  if(cmd.destrutivo){aldoClique=cmd.termo;aldoChips=['Confirmar','Cancelar'];
+   return'Destaquei o botão na tela. Isso altera dado, então confirmo antes: posso clicar? Nada foi feito ainda.'}
+  setTimeout(()=>alvo.click(),700);return'Clicando para você ver…'}
+ if(cmd.tipo==='preencher-formulario'){
+  const forms=[...document.querySelectorAll('main form, form')].filter(f=>f.getBoundingClientRect().height>0&&f.id!=='chat');
+  for(const form of forms){const campos=[];
+   form.querySelectorAll('input,select,textarea').forEach(el=>{const tipo=el.type||el.tagName.toLowerCase();
+    if(['hidden','submit','button','file','checkbox','radio'].includes(tipo))return;
+    if(el.getBoundingClientRect().height===0||el.disabled)return;
+    const label=el.id?form.querySelector(`label[for='${CSS.escape(el.id)}']`):el.closest('label');
+    campos.push({rotulo:(label?.textContent||el.getAttribute('aria-label')||el.placeholder||el.name||'campo').replace(/\s+/g,' ').trim(),tipo})});
+   if(campos.length){aldoFormulario={campos,indice:0,valores:campos.map(()=>'' )};aldoChips=['Cancelar'];
+    return`Achei o formulário com ${campos.length} campo(s). Campo 1 de ${campos.length} — ${campos[0].rotulo}. Escreva o valor que eu preencho na tela; só envio depois do resumo e da sua confirmação.`}}
+  return'Não há formulário visível nesta tela. Abra a tela do cadastro (ex.: Novo lançamento) e peça de novo que eu preencho campo a campo.'}
+ if(cmd.tipo==='impossivel')return'Isso eu não consigo pelo navegador — e não vou fingir que fiz. Preparo a mensagem pronta no WhatsApp/e-mail para você enviar.';
+ return null}
+function aldoFormularioResponder(msg){const t=ALDO.norm(msg);
+ if(aldoClique){if(/^(confirmar|sim|pode|isso)$/.test(t)){const alvo=[...document.querySelectorAll('a[href],button')]
+   .find(el=>ALDO.norm(el.getAttribute('aria-label')||el.textContent||'').includes(ALDO.norm(aldoClique)));
+   aldoClique=null;aldoChips=null;
+   if(alvo){alvo.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>alvo.click(),600);return'Confirmado: clicando agora.'}
+   return'O botão não está mais visível, então não cliquei em nada.'}
+  if(/^(nao|nao pode)$/.test(t)){aldoClique=null;aldoChips=null;return'Cancelado: não cliquei em nada.'}}
+ if(!aldoFormulario)return null;
+ const f=aldoFormulario;
+ const camposDOM=()=>{const forms=[...document.querySelectorAll('main form, form')].filter(x=>x.getBoundingClientRect().height>0&&x.id!=='chat');
+  for(const form of forms){const lista=[...form.querySelectorAll('input,select,textarea')].filter(el=>{
+   const tipo=el.type||el.tagName.toLowerCase();
+   return!['hidden','submit','button','file','checkbox','radio'].includes(tipo)&&el.getBoundingClientRect().height>0&&!el.disabled});
+   if(lista.length)return{form,lista}}return null};
+ if(f.indice>=f.campos.length){
+  if(/^(confirmar|sim|pode|enviar)$/.test(t)){const achado=camposDOM();aldoFormulario=null;aldoChips=null;
+   const submit=achado?.form.querySelector("button[type='submit'],button:not([type])");
+   if(submit){submit.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>submit.click(),600);return'Confirmado: enviando o formulário pela tela…'}
+   return'Não achei o botão de enviar; confira a tela.'}
+  if(t==='corrigir'){aldoChips=f.campos.slice(0,5).map(c=>'Corrigir '+c.rotulo);
+   return'Corrigir só um campo, sem recomeçar. Qual? '+f.campos.map(c=>`“corrigir ${ALDO.norm(c.rotulo)}”`).join(', ')+'.'}
+  const corrigir=t.match(/^corrigir (.+)$/);
+  if(corrigir){const i=f.campos.findIndex(c=>ALDO.norm(c.rotulo).includes(corrigir[1]));
+   if(i>=0){aldoFormulario={...f,indice:i};aldoChips=['Cancelar'];
+    return`Campo ${i+1} de ${f.campos.length} — ${f.campos[i].rotulo}. Escreva o valor certo; o resto fica guardado.`}}
+  aldoChips=['Confirmar','Corrigir','Cancelar'];return'No resumo é só Confirmar, Corrigir ou Cancelar.'}
+ const campo=f.campos[f.indice],valor=msg.trim(),el=camposDOM()?.lista[f.indice];
+ if(campo.tipo==='password'){if(!/^(pronto|digitei|feito)$/.test(t))return'Senha não vai pelo chat. Digite direto no campo e me diga “pronto”.'}
+ else if(campo.tipo==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(valor))
+  return'Esse e-mail não parece válido (ex.: nome@empresa.com.br). Escreva de novo; nada foi enviado.';
+ else if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});
+  const proto=el instanceof HTMLTextAreaElement?HTMLTextAreaElement.prototype:
+   el instanceof HTMLSelectElement?HTMLSelectElement.prototype:HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(proto,'value')?.set?.call(el,valor);
+  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+ const valores=[...f.valores],corrigindo=Boolean(f.valores[f.indice])&&f.valores.filter(Boolean).length>=f.campos.length-1;
+ valores[f.indice]=campo.tipo==='password'?'(senha)':valor;
+ aldoFormulario={campos:f.campos,indice:corrigindo?f.campos.length:f.indice+1,valores};
+ if(aldoFormulario.indice>=f.campos.length){aldoChips=['Confirmar','Corrigir','Cancelar'];
+  return'Resumo do formulário preenchido na tela:\n'+f.campos.map((c,i)=>`• ${c.rotulo}: ${c.tipo==='password'?'(senha digitada por você)':valores[i]||'(vazio)'}`).join('\n')+
+   '\nÉ isso mesmo? Confirmar envia; Corrigir ajusta um campo; Cancelar não envia nada.'}
+ aldoChips=['Cancelar'];
+ return`Campo ${aldoFormulario.indice+1} de ${f.campos.length} — ${f.campos[aldoFormulario.indice].rotulo}. Escreva o valor que eu preencho na tela.`}
 function answer(msg){const t=norm(msg.normalize('NFC')),m=today().slice(0,7);
- if(/^\s*desfaz/.test(t)){if(!lastAdd.length)return'Não há nada recente para desfazer.';db.tx=db.tx.filter(o=>!lastAdd.includes(o.id));lastAdd=[];save();return'Desfiz o último lançamento.'}
- if(/\b(cadastr\w*|adicion\w*|criar?|crie)\s+(?:um\s+|uma\s+)?(?:novo\s+|nova\s+)?(cartao|conta)\b/.test(t)&&(/cartao/.test(t)||bankIn(t)))return registerNew(t);
- const aj=t.match(/(?:reajust|ajust|corrig)\w*\s+(?:o\s+)?saldo\b.*?\b(?:para|pra)\s+(?:r\$\s*)?(-?[\d.,]+)/);if(aj){const bk=bankIn(t),a=(bk&&db.accounts.find(x=>bankOf(x)===bk))||db.accounts[0];adjustTo(a,money2(aj[1]));return`Saldo de ${a.name} agora é ${R(accBalance(a))}.`}
+ const tAldo=ALDO.norm(msg);
+ if(/^(para|parar|cancela|cancelar|stop|chega)$/.test(tAldo))return aldoParar();
+ if(aldoEmail)return aldoAplicar(ALDO.avancarEmail(aldoEmail,msg));
+ if(aldoFluxo){const f=aldoFluxo;
+  if(f.passo==='tipo'){if(/receita|recebi|entrada|ganhei/.test(tAldo))f.tipo='recebi';else if(/despesa|gastei|gasto|paguei/.test(tAldo))f.tipo='gastei';
+   else{aldoChips=['Despesa','Receita','Cancelar'];return'É despesa ou receita? Toque numa opção ou escreva.'}
+   f.passo='valor';aldoChips=['Cancelar'];return`Passo 2 de 3 — qual é o valor da ${f.tipo==='recebi'?'receita':'despesa'}? Ex.: 35,90`}
+  if(f.passo==='valor'){const v=msg.match(/[\d.,]+/);if(!v||!(money2(v[0])>0))return'Não peguei o valor. Escreva assim: 35,90. Nada foi lançado ainda.';
+   f.valor=v[0];f.passo='descricao';return'Passo 3 de 3 — descrição/categoria? Ex.: mercado, salário, aluguel.'}
+  const descricao=msg.trim().slice(0,80);aldoFluxo=null;
+  aldoPendente={tipo:'lancamento',msg:`${f.tipo} ${f.valor} ${f.tipo==='recebi'?'de':'no'} ${descricao}`,
+   resumo:`lançar ${f.tipo==='recebi'?'receita':'despesa'} de R$ ${f.valor} (${descricao})`};
+  aldoChips=['Confirmar','Cancelar'];
+  return`Resumo do lançamento guiado: ${aldoPendente.resumo}. É isso mesmo? Nada foi lançado ainda.`}
+ if(aldoPendente){if(/^(confirmar|sim|pode|isso|lancar)$/.test(tAldo))return aldoConfirmarPendente();
+  if(/^(nao|nao pode|corrigir)$/.test(tAldo)){const p=aldoPendente;aldoPendente=null;aldoChips=null;
+   return`Cancelado sem lançar: ${p.resumo}. Escreva de novo do jeito certo que eu resumo outra vez.`}
+  return`Estou aguardando sua confirmação: ${aldoPendente.resumo}. Toque em Confirmar ou Cancelar — nada foi lançado ainda.`}
+ const formResp=aldoFormularioResponder(msg);if(formResp!==null)return formResp;
+ if(/enviar e-?mail guiado|montar e-?mail|falar com o allan por e-?mail/.test(tAldo))
+  return aldoAplicar(ALDO.iniciarEmail(aldoResumo));
+ if(/^(lancamento guiado|novo lancamento guiado|lancar guiado)$/.test(tAldo)){
+  aldoFluxo={passo:'tipo'};aldoChips=['Despesa','Receita','Cancelar'];
+  return'Lançamento guiado, passo 1 de 3 — é despesa ou receita?'}
+ if(/o que vence|contas a pagar|contas a receber|vencimentos|pendentes/.test(tAldo)){
+  const pend=db.tx.filter(x=>x.paid===false).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  aldoChips=['Lançamento guiado','Abrir transações','Posso gastar hoje?'];
+  if(!pend.length)return'Nada pendente: nenhuma conta a pagar/receber em aberto nos seus lançamentos.';
+  return`Contas em aberto (${pend.length}):\n`+pend.slice(0,10).map(x=>
+   `• ${x.type==='r'?'a receber':'a pagar'}: ${x.desc||'lançamento'} ${R(x.val)} · vence ${x.date.split('-').reverse().join('/')}`).join('\n')+
+   (pend.length>10?`\n…e mais ${pend.length-10}. Veja em Transações.`:'')}
+ const legal=ALDO.legalResposta(msg,true);if(legal)return aldoAplicar(legal);
+ const menu=ALDO.menuConsultivo(msg,true);if(menu)return aldoAplicar(menu);
+ const tela=aldoTela(msg);if(tela!==null)return tela;
+ aldoChips=null;
+ if(/^\s*desfaz/.test(t)){if(!lastAdd.length)return'Não há nada recente para desfazer.';db.tx=db.tx.filter(o=>!lastAdd.includes(o.id));lastAdd=[];save();aldoChips=['O que posso fazer?'];return'Desfiz o último lançamento.'}
+ if(/\b(cadastr\w*|adicion\w*|criar?|crie)\s+(?:um\s+|uma\s+)?(?:novo\s+|nova\s+)?(cartao|conta)\b/.test(t)&&(/cartao/.test(t)||bankIn(t))){
+  aldoPendente={tipo:'cartao',msg,resumo:`cadastrar conforme: “${msg.trim()}”`};aldoChips=['Confirmar','Cancelar'];
+  return`Resumo: ${aldoPendente.resumo}. É isso mesmo? Nada foi cadastrado ainda.`}
+ const aj=t.match(/(?:reajust|ajust|corrig)\w*\s+(?:o\s+)?saldo\b.*?\b(?:para|pra)\s+(?:r\$\s*)?(-?[\d.,]+)/);
+ if(aj){aldoPendente={tipo:'saldo',msg,resumo:`reajustar o saldo conforme: “${msg.trim()}”`};aldoChips=['Confirmar','Cancelar'];
+  return`Resumo: ${aldoPendente.resumo}. É isso mesmo? Nada foi alterado ainda.`}
  if(/posso gastar/.test(t))return`Hoje você pode gastar ${R(canSpend())} e ainda fechar o mês sem ficar negativo.`;
  if(/economiz|\bdica|demais/.test(t)){const al=alerts(m),top=byCat(m)[0];return al.length?al.join('\n'):top?`Seu maior gasto é ${cat(top[0]).name}: ${R(top[1])}. Cortar 10% dele guarda ${R(Math.round(top[1]*.1))}.`:'Ainda não há gastos neste mês.'}
  if(/quanto.*(gastei|gasto)/.test(t)){const c=db.cats.find(c=>c.type==='d'&&t.includes(norm(c.name)));return c?`${c.name} neste mês: ${R(Object.fromEntries(byCat(m))[c.id]||0)}.`:`Despesas do mês: ${R(sum(inMonth(m,'d')))}.`}
  if(/\bsaldo\b/.test(t))return`Saldo atual ${R(balance(m,true))}. Previsto para o fim do mês ${R(balance(m))}.`;
- if(!/\d/.test(t)||(/\?/.test(t)&&!/\b(gastei|paguei|comprei|recebi|ganhei)\b/.test(t)))return'Não entendi. Exemplo: "gastei 35 reais no mercado hoje às 12:30" ou "recebi 400 de freela".';
- return register(msg,t)}
+ if(!/\d/.test(t)||(/\?/.test(t)&&!/\b(gastei|paguei|comprei|recebi|ganhei)\b/.test(t)))
+  return'Não entendi — e não vou inventar. Exemplos: "gastei 35 reais no mercado hoje às 12:30", "recebi 400 de freela", ou toque em "O que posso fazer?" que eu conduzo.';
+ aldoPendente={tipo:'lancamento',msg,resumo:`lançar conforme: “${msg.trim()}”`};aldoChips=['Confirmar','Cancelar'];
+ return`Resumo do lançamento: ${aldoPendente.resumo}. É isso mesmo? Nada foi lançado ainda — Confirmar lança e oferece desfazer.`}
 
 /* importação: lê OFX, CSV/TXT, XLSX, JSON e tabela HTML */
 const money2=s=>{let x=String(s??'').trim();if(!x)return 0;const neg=/^\(.*\)$|-|−|\bD$/.test(x);x=x.replace(/[^\d.,]/g,'');const c=x.lastIndexOf(','),p=x.lastIndexOf('.');
@@ -360,6 +506,8 @@ document.addEventListener('click',e=>{if(e.target.classList.contains('shade'))re
  else if(a==='undoimp'){const ids=new Set(db.lastImport);db.tx=db.tx.filter(t=>!ids.has(t.id));db.lastImport=[];save();render();toast('Importação desfeita')}
  else if(a==='backup'){const s=JSON.stringify(db);try{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([s],{type:'application/json'}));l.download='meucaixa-'+today()+'.json';l.click()}catch(e){}showText('Backup (copie se o download não abrir)',s)}
  else if(a==='copy'){const t=$('#out');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>toast('Copiado'),()=>toast('Selecione e copie o texto'))}
+ else if(a==='aldo-parar'){chat.push({t:aldoParar()});chat=chat.slice(-12);render()}
+ else if(a==='aldo-cheia'){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else document.documentElement.requestFullscreen?.().catch(()=>toast('Tela cheia não disponível neste aparelho'))}
  else if(a==='wipe'){if(b.dataset.armed){db=fresh();save();render();toast('Apagado')}else{b.dataset.armed=1;b.textContent='Toque de novo para apagar tudo'}}});
 document.addEventListener('submit',e=>{if(e.target.id!=='chat')return;e.preventDefault();const v=$('#say').value.trim();if(!v)return;chat.push({me:1,t:v},{t:answer(v)});chat=chat.slice(-12);render();scrollTo(0,document.body.scrollHeight)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){query=e.target.value;render();const q=$('#q');q.focus();q.setSelectionRange(query.length,query.length)}});
